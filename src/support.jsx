@@ -98,22 +98,31 @@ export function Faq({ record }) {
 
 const alertGroups = ['전체', '주문', '혜택', '선물', '실험실']
 
-export function Alerts({ order, go, dismissed }) {
+export function Alerts({ order, go, stampAt }) {
   const [group, setGroup] = useState('전체')
-  const visible = ['전체', '주문'].includes(group) && order?.status === 'making' && !dismissed
+  const showMaking = !order?.alertsDismissed && order?.status === 'making' && ['전체', '주문'].includes(group)
+  const showStamp = !order?.alertsDismissed && stampAt && ['전체', '혜택'].includes(group)
 
   return (
     <>
       <div className="alert-tabs">
         {alertGroups.map(name => <button key={name} type="button" aria-pressed={group === name} data-action={name} onClick={() => setGroup(name)}>{name}</button>)}
       </div>
-      {visible && (
-        <button className="alert-order" type="button" data-action="제조 시작 알림 내역" onClick={() => go('detail')}>
+      {showMaking && (
+        <button className="alert-entry" type="button" data-action="제조 시작 알림 내역" onClick={() => go('detail')}>
           <span className="blue">주문</span>
           <b>고객님의 메뉴를 준비하고 있을게요.</b>
           <span>{pushTime(order)}에 {getStore(order.storeId).name}에서 만나요.</span>
           <time className="muted">{dateOf(order.makingAt)} {timeOf(order.makingAt)}</time>
         </button>
+      )}
+      {showStamp && (
+        <article className="alert-entry">
+          <span className="alert-benefit">혜택</span>
+          <b>스탬프 1개 적립이 완료되었어요.</b>
+          <span>쿠폰 발급까지 몇 개 남았는지 확인해 보세요.</span>
+          <time className="muted">{dateOf(stampAt)} {timeOf(stampAt)}</time>
+        </article>
       )}
     </>
   )

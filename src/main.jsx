@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Search, ShoppingBag, Trash2 } from 'lucide-react'
 import { BottomNav, Header } from './chrome'
-import { Home, OrderCard } from './home'
+import { Home, OrderCard, OrderToast } from './home'
 import { Bag, Catalog, CatalogFooter, Checkout, Detail, History, Product } from './order-screens'
 import { Alerts, Faq, More } from './support'
 import { Facilitator } from './facilitator'
@@ -50,8 +50,6 @@ function App() {
   const [method, setMethod] = useState('간편 결제')
   const [hasItem, setHasItem] = useState(false)
   const [catalogTab, setCatalogTab] = useState('추천메뉴')
-  const [dismissedAlerts, setDismissedAlerts] = useState(false)
-  const [unread, setUnread] = useState(false)
   const scrollRef = useRef(null)
   const positions = useRef({})
   const loggedRoute = useRef(null)
@@ -61,6 +59,9 @@ function App() {
   const orderId = order?.id
   const deadline = order?.deadline
   const status = order?.status
+  const stampAt = session.task === 1 ? order?.paidAt : undefined
+  const hasAlert = Boolean(stampAt || status === 'making')
+  const unread = hasAlert && !order.alertRead && !order.alertsDismissed
   const pickingStore = route === 'stores'
   const view = pickingStore ? history.state?.pickerOrigin ?? 'home' : route
   const hasTabs = view === 'home' || view === 'more'
@@ -150,8 +151,11 @@ function App() {
       loggedRoute.current = key
       log('screen_view')
     }
-    if (route === 'alerts') setUnread(false)
-  }, [route, session.runId])
+    if (route === 'alerts' && unread) {
+      const current = sessionRef.current
+      update({ ...current, order: { ...current.order, alertRead: true } })
+    }
+  }, [route, session.runId, unread])
 
   useEffect(() => {
     if (!toast) return
@@ -187,8 +191,10 @@ function App() {
       if (now < deadline) return
       if (!current.order.pushRequestedAt && now - deadline <= 15_000) announce()
       const latest = sessionRef.current
-      update({ ...latest, order: { ...latest.order, status: 'making', makingAt: deadline } })
-      setUnread(routeRef.current !== 'alerts')
+      update({
+        ...latest,
+        order: { ...latest.order, status: 'making', makingAt: deadline, alertRead: routeRef.current === 'alerts' },
+      })
       log('order_state_changed', { previous: 'pending', next: 'making', transition_lag_ms: now - deadline })
     }
 
@@ -231,7 +237,6 @@ function App() {
     update(next)
     log('mock_payment_completed', { status: 'pending' })
     setHasItem(false)
-    setDismissedAlerts(false)
     positions.current.home = 0
     go('home', { replace: true, cause: 'payment' })
     setToast(true)
@@ -251,8 +256,6 @@ function App() {
     setToast(false)
     setHomeScroll(0)
     setHasItem(false)
-    setUnread(false)
-    setDismissedAlerts(false)
     setCatalogTab('추천메뉴')
     setMethod('간편 결제')
     history.replaceState({ studyIndex: 0, storeId: studyStore.id }, '', urlFor('checkout'))
@@ -265,7 +268,12 @@ function App() {
     log('test_ended')
     update({ ...current, consent: false, order: null })
     setToast(false)
-    setUnread(false)
+  }
+
+  function dismissAlerts() {
+    if (!hasAlert) return
+    const current = sessionRef.current
+    update({ ...current, order: { ...current.order, alertsDismissed: true } })
   }
 
   function cancel() {
@@ -278,7 +286,7 @@ function App() {
   }
 
   const screen = {
-    home: <Home order={order} go={go} toast={toast} />,
+    home: <Home order={order} go={go} toast={toast && session.task === 2} />,
     more: <More go={go} />,
     menu: <Catalog go={go} tab={catalogTab} setTab={setCatalogTab} store={catalogStore} />,
     catalogSearch: <Catalog go={go} search store={catalogStore} />,
@@ -288,7 +296,7 @@ function App() {
     history: <History order={order} go={go} cancel={cancel} />,
     detail: <Detail order={order} cancel={cancel} />,
     faq: <Faq record={log} />,
-    alerts: <Alerts order={order} go={go} dismissed={dismissedAlerts} />,
+    alerts: <Alerts order={order} go={go} stampAt={stampAt} />,
     facilitator: <Facilitator session={session} begin={begin} finish={finish} leave={back} />,
   }[view]
   const actions = {
@@ -296,7 +304,7 @@ function App() {
       { label: '검색', icon: Search, onClick: () => go('catalogSearch') },
       { label: '장바구니', icon: ShoppingBag, onClick: () => go('bag') },
     ],
-    alerts: [{ label: '전체 삭제', icon: Trash2, onClick: () => setDismissedAlerts(true) }],
+    alerts: [{ label: '전체 삭제', icon: Trash2, onClick: dismissAlerts }],
   }
 
   return (
@@ -306,6 +314,7 @@ function App() {
         <main ref={scrollRef} onScroll={view === 'home' ? event => setHomeScroll(event.currentTarget.scrollTop) : undefined}>
           {screen}
         </main>
+        {route === 'home' && toast && session.task === 1 && <OrderToast />}
         {view === 'home' && order && homeScroll > 440 && (
           <div className="compact-home-order"><OrderCard order={order} compact onOpen={() => go('detail')} /></div>
         )}

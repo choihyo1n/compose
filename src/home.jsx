@@ -7,6 +7,10 @@ export function ProductImage({ className = '' }) {
   return <span className={`product-image ${className}`} aria-hidden="true" />
 }
 
+export function OrderToast() {
+  return <div className="order-toast" role="status">컴포즈 오더 주문이 완료되었어요.</div>
+}
+
 export function Progress({ order }) {
   const making = order.status === 'making'
   const stages = [
@@ -44,7 +48,7 @@ export function OrderCard({ order, onOpen, toast, compact = false }) {
         </span>
         {!compact && <Progress order={order} />}
       </button>
-      {toast && !compact && <div className="order-toast" role="status">컴포즈 오더 주문이 완료되었어요.</div>}
+      {toast && !compact && <OrderToast />}
     </div>
   )
 }
