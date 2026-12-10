@@ -4,10 +4,21 @@ import { readEvents } from './session'
 
 export function Facilitator({ session, begin, finish, leave }) {
   const [participant, setParticipant] = useState(session.participant)
+  const [idError, setIdError] = useState(false)
   const [task, setTask] = useState(session.task)
   const [consent, setConsent] = useState(session.consent)
   const [pushStatus, setPushStatus] = useState('')
   const [busy, setBusy] = useState(false)
+
+  function startTask(event) {
+    event.preventDefault()
+    const id = participant.normalize('NFKC').trim()
+    if (!/^[A-Za-z0-9_-]{1,16}$/.test(id)) {
+      setIdError(true)
+      return
+    }
+    begin({ participant: id, task, consent })
+  }
 
   async function tryPush(setup) {
     setBusy(true)
@@ -41,8 +52,26 @@ export function Facilitator({ session, begin, finish, leave }) {
     <div className="main-content facilitator">
       <h2>참가자와 과제</h2>
       <p>현재 {session.participant} · 과제 {session.task}</p>
-      <form onSubmit={event => { event.preventDefault(); begin({ participant: participant.trim(), task, consent }) }}>
-        <label>참가자 ID<input value={participant} onChange={event => setParticipant(event.target.value)} pattern="[A-Za-z0-9_\-]{1,16}" required /></label>
+      <form noValidate onSubmit={startTask}>
+        <div className="participant-field">
+          <label>참가자 ID<input
+            value={participant}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-invalid={idError}
+            aria-describedby="participant-id-hint"
+            onChange={event => {
+              setParticipant(event.target.value)
+              setIdError(false)
+            }}
+          /></label>
+          <p id="participant-id-hint" role={idError ? 'alert' : undefined}>
+            {idError
+              ? '참가자 ID를 영문, 숫자, 밑줄(_), 하이픈(-)으로 1~16자 입력해 주세요.'
+              : '예시 QA01, P01'}
+          </p>
+        </div>
         <label>과제<select aria-label="과제" value={task} onChange={event => setTask(Number(event.target.value))}>
           <option value="1">1. 주문 접수 확인</option>
           <option value="2">2. 잘못 주문한 상황</option>

@@ -276,5 +276,8 @@ input[type=radio], input[type=checkbox] { accent-color: var(--gold); }
 .facilitator form label { display: grid; gap: 4px; }
 .facilitator input:not([type=checkbox]), .facilitator select { padding: 7px 10px; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 16px; }
 .facilitator form .consent { display: flex; }
+.participant-field p { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.participant-field p[role=alert] { color: #a52c38; }
+.participant-field input[aria-invalid=true] { border-color: #a52c38; }
 .facilitator section h2 { margin-bottom: 8px; }
 .facilitator section button { margin-right: 6px; margin-top: 5px; }
