@@ -146,7 +146,7 @@ main { min-height: 0; flex: 1; overflow: auto; overscroll-behavior-y: contain; }
   display: block;
   flex: none;
   width: 58px;
-  aspect-ratio: 42 / 58;
+  aspect-ratio: 1;
   border: 1px solid #eee9d8;
   border-radius: 7px;
   background: #fcf8e5 url('/assets/iced-americano.webp') center / auto 76% no-repeat;
@@ -177,7 +177,6 @@ main { min-height: 0; flex: 1; overflow: auto; overscroll-behavior-y: contain; }
 .order-group-compact .order-card { padding: 10px; }
 .reorder-card { width: 100%; text-align: left; border-radius: var(--radius); border: 1px solid var(--line); padding: 10px; margin-top: 12px; }
 .reorder-card .product-image { width: 38px; }
-.checkout .product-line .product-image, .reorder-card .product-image { aspect-ratio: 1; }
 .reorder-card .blue { display: block; font-size: 13px; }
 .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .section-heading button { font-size: 13px; white-space: nowrap; }
