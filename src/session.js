@@ -1,5 +1,4 @@
 export const ORDER_NUMBER = '555429076번'
-export const STORE = '화성반월점'
 export const PRODUCT = '아이스 아메리카노'
 export const PRICE = '1,800원'
 export const ACCEPT_AFTER = 60_000

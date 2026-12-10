@@ -1,6 +1,7 @@
 import { ChevronRight, CreditCard, MapPin, RefreshCw, Star, Ticket } from 'lucide-react'
 import { logo } from './chrome'
-import { ORDER_NUMBER, PRODUCT, STORE, pickupTime, timeOf } from './session'
+import { ORDER_NUMBER, PRODUCT, pickupTime, timeOf } from './session'
+import { getStore, studyStore } from './stores'
 
 export function ProductImage({ className = '' }) {
   return <span className={`product-image ${className}`} aria-hidden="true" />
@@ -28,6 +29,7 @@ export function Progress({ order }) {
 
 export function OrderCard({ order, onOpen, toast, compact = false }) {
   const making = order.status === 'making'
+  const store = getStore(order.storeId)
   return (
     <div className={`order-group ${compact ? 'order-group-compact' : ''}`}>
       <button type="button" className="order-card" data-action="홈 주문 카드" onClick={onOpen}>
@@ -35,7 +37,7 @@ export function OrderCard({ order, onOpen, toast, compact = false }) {
           <ProductImage />
           <span className="order-copy">
             <b className="blue">주문번호 {ORDER_NUMBER}</b>
-            <b>{STORE} <span className="service-type">테이크 아웃</span></b>
+            <b>{store.name} <span className="service-type">테이크 아웃</span></b>
             <span>{making ? `주문이 접수되어 ${pickupTime(order)}에 준비될 예정이에요.` : '주문을 확인하고 있어요.'}</span>
             {!compact && <span className="muted">{PRODUCT}</span>}
           </span>
@@ -63,7 +65,7 @@ function Hero() {
 }
 
 function Nearby({ go }) {
-  const open = () => go('menu')
+  const open = () => go('menu', { storeId: studyStore.id })
   return (
     <section>
       <div className="section-heading">
@@ -74,9 +76,9 @@ function Nearby({ go }) {
         <button type="button" className="nearby-summary" data-action="근처 매장 카드" onClick={open}>
           <span className="nearby-logo"><img src={logo} alt="" /></span>
           <span className="nearby-details">
-            <span className="nearby-name"><b className="blue">{STORE}</b> <span>494m</span></span>
-            <span className="nearby-address"><MapPin />경기 화성시 영통로 66</span>
-            <span>08:00 ~ 20:30</span>
+            <span className="nearby-name"><b className="blue">{studyStore.name}</b> <span>{studyStore.distance}</span></span>
+            <span className="nearby-address"><MapPin />{studyStore.address}</span>
+            <span>{studyStore.hours}</span>
           </span>
         </button>
         <button type="button" className="nearby-favorite" aria-label="즐겨찾기" data-action="즐겨찾기"><Star /></button>
@@ -107,9 +109,9 @@ export function Home({ order, go, toast }) {
         <section>
           <h2>빠른 재주문</h2>
           <p className="muted">최근 주문한 메뉴를 빠르게 주문해요</p>
-          <button type="button" className="product-row reorder-card" data-action="빠른 재주문" onClick={() => go('product')}>
+          <button type="button" className="product-row reorder-card" data-action="빠른 재주문" onClick={() => go('product', { storeId: studyStore.id })}>
             <ProductImage />
-            <span><span className="blue">{STORE}</span><b>{PRODUCT}</b></span>
+            <span><span className="blue">{studyStore.name}</span><b>{PRODUCT}</b></span>
           </button>
         </section>
         <Nearby go={go} />

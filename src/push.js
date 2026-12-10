@@ -40,7 +40,7 @@ export async function enablePush() {
   await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey })
 }
 
-export async function sendPush(kind, pickup) {
+export async function sendPush(kind, pickup, storeId) {
   if (!canUsePush() || Notification.permission !== 'granted') return 'unavailable'
   try {
     const worker = await registerWorker()
@@ -49,7 +49,7 @@ export async function sendPush(kind, pickup) {
     const response = await fetch('/api/push', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind, pickup, subscription }),
+      body: JSON.stringify({ kind, pickup, storeId, subscription }),
       keepalive: true,
     })
     return response.ok ? 'sent' : 'failed'

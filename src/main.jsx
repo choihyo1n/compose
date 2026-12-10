@@ -7,6 +7,8 @@ import { Bag, Catalog, CatalogFooter, Checkout, Detail, History, Product } from 
 import { Alerts, Faq, More } from './support'
 import { Facilitator } from './facilitator'
 import { preparePush, sendPush } from './push'
+import { StorePicker } from './store-picker'
+import { getStore, studyStore } from './stores'
 import {
   ACCEPT_AFTER, newSession, PRICE, PUSH_LEAD, pushTime, record,
   restoreSession, saveSession, TOAST_DURATION,
@@ -16,6 +18,7 @@ import './styles.css'
 const titles = {
   home: '홈',
   more: '더보기',
+  stores: '매장 선택',
   menu: '상품리스트',
   catalogSearch: '상품 검색',
   product: '상품 상세',
@@ -58,7 +61,10 @@ function App() {
   const orderId = order?.id
   const deadline = order?.deadline
   const status = order?.status
-  const hasTabs = route === 'home' || route === 'more'
+  const pickingStore = route === 'stores'
+  const view = pickingStore ? history.state?.pickerOrigin ?? 'home' : route
+  const hasTabs = view === 'home' || view === 'more'
+  const catalogStore = getStore(history.state?.storeId)
 
   function log(name, details = {}) {
     const current = sessionRef.current
@@ -77,18 +83,30 @@ function App() {
 
   function setScreen(next, cause) {
     if (routeRef.current === next) return
-    if (scrollRef.current) positions.current[routeRef.current] = scrollRef.current.scrollTop
+    if (scrollRef.current && routeRef.current !== 'stores') positions.current[routeRef.current] = scrollRef.current.scrollTop
     log('screen_navigation', { target: next, cause })
     routeRef.current = next
     setRoute(next)
   }
 
-  function go(next, { replace = false, cause = 'app' } = {}) {
+  function go(next, { replace = false, cause = 'app', storeId = history.state?.storeId } = {}) {
     const screen = next === 'detail' && !sessionRef.current.order ? 'history' : next
     if (screen === routeRef.current) return
     const index = history.state?.studyIndex ?? 0
-    history[replace ? 'replaceState' : 'pushState']({ studyIndex: replace ? index : index + 1 }, '', urlFor(screen))
+    const nextHistory = { studyIndex: replace ? index : index + 1, storeId }
+    if (screen === 'stores') nextHistory.pickerOrigin = routeRef.current
+    history[replace ? 'replaceState' : 'pushState'](nextHistory, '', urlFor(screen))
     setScreen(screen, cause)
+  }
+
+  function closeStorePicker() {
+    if (history.state?.pickerOrigin === 'menu') go('menu', { replace: true })
+    else back()
+  }
+
+  function selectStore(store) {
+    setCatalogTab('추천메뉴')
+    go('menu', { replace: true, cause: 'store-selected', storeId: store.id })
   }
 
   function back() {
@@ -122,8 +140,8 @@ function App() {
   }, [])
 
   useLayoutEffect(() => {
-    scrollRef.current.scrollTop = positions.current[route] ?? 0
-    if (route === 'home') setHomeScroll(scrollRef.current.scrollTop)
+    scrollRef.current.scrollTop = positions.current[view] ?? 0
+    if (view === 'home') setHomeScroll(scrollRef.current.scrollTop)
   }, [route])
 
   useEffect(() => {
@@ -148,7 +166,7 @@ function App() {
 
   function dispatchPush(kind, run) {
     record(run, 'push_requested', { kind, route: routeRef.current })
-    void sendPush(kind, pushTime(run.order)).then(result => record(run, 'push_request_result', { kind, result }))
+    void sendPush(kind, pushTime(run.order), run.order.storeId).then(result => record(run, 'push_request_result', { kind, result }))
   }
 
   useEffect(() => {
@@ -207,6 +225,7 @@ function App() {
         paidAt,
         deadline: current.task === 2 ? paidAt + ACCEPT_AFTER : null,
         method,
+        storeId: catalogStore.id,
       },
     }
     update(next)
@@ -236,8 +255,8 @@ function App() {
     setDismissedAlerts(false)
     setCatalogTab('추천메뉴')
     setMethod('간편 결제')
-    history.replaceState({ studyIndex: 0 }, '', urlFor('home'))
-    setScreen('home', 'facilitator-start')
+    history.replaceState({ studyIndex: 0, storeId: studyStore.id }, '', urlFor('checkout'))
+    setScreen('checkout', 'facilitator-start')
   }
 
   function finish() {
@@ -261,17 +280,17 @@ function App() {
   const screen = {
     home: <Home order={order} go={go} toast={toast} />,
     more: <More go={go} />,
-    menu: <Catalog go={go} tab={catalogTab} setTab={setCatalogTab} />,
-    catalogSearch: <Catalog go={go} search />,
+    menu: <Catalog go={go} tab={catalogTab} setTab={setCatalogTab} store={catalogStore} />,
+    catalogSearch: <Catalog go={go} search store={catalogStore} />,
     product: <Product go={go} addToBag={() => setHasItem(true)} />,
-    bag: <Bag go={go} hasItem={hasItem} />,
-    checkout: <Checkout method={method} setMethod={setMethod} />,
+    bag: <Bag go={go} hasItem={hasItem} store={catalogStore} />,
+    checkout: <Checkout method={method} setMethod={setMethod} store={catalogStore} />,
     history: <History order={order} go={go} cancel={cancel} />,
     detail: <Detail order={order} cancel={cancel} />,
     faq: <Faq record={log} />,
     alerts: <Alerts order={order} go={go} dismissed={dismissedAlerts} />,
     facilitator: <Facilitator session={session} begin={begin} finish={finish} leave={back} />,
-  }[route]
+  }[view]
   const actions = {
     menu: [
       { label: '검색', icon: Search, onClick: () => go('catalogSearch') },
@@ -282,16 +301,19 @@ function App() {
 
   return (
     <div className="app" onClickCapture={logClick}>
-      <Header route={route} back={back} go={go} openControls={openControls} unread={unread} details={{ title: titles[route], actions: actions[route] }} />
-      <main ref={scrollRef} onScroll={route === 'home' ? event => setHomeScroll(event.currentTarget.scrollTop) : undefined}>
-        {screen}
-      </main>
-      {route === 'home' && order && homeScroll > 440 && (
-        <div className="compact-home-order"><OrderCard order={order} compact onOpen={() => go('detail')} /></div>
-      )}
-      {hasTabs && <BottomNav go={go} route={route} />}
-      {route === 'menu' && <CatalogFooter />}
-      {route === 'checkout' && <div className="payment-footer"><button className="primary" type="button" data-action="결제하기" onClick={pay}>{PRICE} 결제하기</button></div>}
+      <div className="app-view" inert={pickingStore || undefined}>
+        <Header route={view} back={back} go={go} openControls={openControls} unread={unread} details={{ title: titles[view], actions: actions[view] }} />
+        <main ref={scrollRef} onScroll={view === 'home' ? event => setHomeScroll(event.currentTarget.scrollTop) : undefined}>
+          {screen}
+        </main>
+        {view === 'home' && order && homeScroll > 440 && (
+          <div className="compact-home-order"><OrderCard order={order} compact onOpen={() => go('detail')} /></div>
+        )}
+        {hasTabs && <BottomNav go={go} route={view} />}
+        {view === 'menu' && <CatalogFooter store={catalogStore} changeStore={() => go('stores', { replace: true })} />}
+        {view === 'checkout' && <div className="payment-footer"><button className="primary" type="button" data-action="결제하기" onClick={pay}>{PRICE} 결제하기</button></div>}
+      </div>
+      {pickingStore && <StorePicker close={closeStorePicker} choose={selectStore} />}
     </div>
   )
 }

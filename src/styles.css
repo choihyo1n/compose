@@ -13,6 +13,7 @@
   --gold: #efcb44;
   --inset: 24px;
   --radius: 12px;
+  --button-radius: 12px;
   --header: 56px;
 }
 
@@ -67,7 +68,7 @@ small { font-size: 13px; }
 .app-header > .icon-button { margin-left: -12px; }
 .header-actions { display: flex; align-items: center; margin-left: auto; }
 .icon-button { position: relative; width: 40px; min-height: 44px; display: grid; place-items: center; }
-.icon-button:has(svg.lucide-chevron-left) { width: 34px; }
+.app-header > .icon-button:has(svg.lucide-chevron-left) { width: 34px; }
 .icon-button svg { width: 19px; height: 19px; }
 .unread-dot { width: 7px; height: 7px; position: absolute; background: #de3157; border-radius: 50%; top: 9px; right: 8px; }
 .brand {
@@ -100,17 +101,18 @@ main { min-height: 0; flex: 1; overflow: auto; overscroll-behavior-y: contain; }
 .bottom-nav button[aria-current] { color: var(--ink); font-weight: 700; }
 .tab-icon { position: relative; width: 43px; height: 43px; display: grid; place-items: center; }
 .tab-icon small { position: absolute; top: 6px; left: 25px; padding: 1px 3px; border-radius: 8px; background: #e9eaec; white-space: nowrap; font-size: 8px; }
-.order-tab .tab-icon { border-radius: 50%; background: var(--gold); color: var(--ink); }
+.order-tab .tab-icon { width: 44px; height: 44px; transform: translateY(-12px); border-radius: 50%; background: var(--gold); color: var(--ink); }
+.order-tab .tab-icon svg { width: 22px; height: 22px; }
 .bordered { border: 1px solid var(--line); border-radius: var(--radius); }
 .outline {
   border: 1px solid #adb7c1;
-  border-radius: 10px;
+  border-radius: var(--button-radius);
   min-height: 43px;
   text-align: center;
   padding: 8px 12px;
 }
 .primary {
-  border-radius: 16px;
+  border-radius: var(--button-radius);
   min-height: 56px;
   background: var(--gold);
   font-weight: 650;
@@ -183,7 +185,7 @@ main { min-height: 0; flex: 1; overflow: auto; overscroll-behavior-y: contain; }
 .nearby-address svg, .nearby-refresh svg { width: 14px; height: 14px; }
 .nearby-favorite { align-self: start; display: grid; place-items: center; border: 1px solid #dcd6c1; border-radius: 50%; width: 32px; height: 32px; color: #4d545d; }
 .nearby-refresh { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 11px; white-space: nowrap; color: #4d545d; }
-.nearby-takeout { grid-column: 2 / 4; padding: 6px 10px; min-height: 34px; border-color: #9e9887; color: #4d545d; font-size: 13px; border-radius: 12px; }
+.nearby-takeout { grid-column: 2 / 4; padding: 6px 10px; min-height: 34px; border-color: #9e9887; color: #4d545d; font-size: 13px; }
 .nearby-page { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 10px; }
 .nearby-page i { height: 4px; width: 4px; border-radius: 999px; background: #d8dadd; }
 .nearby-page i:first-child { background: #28282b; width: 12px; height: 5px; }
@@ -261,7 +263,7 @@ input[type=radio], input[type=checkbox] { accent-color: var(--gold); }
 .search-field input { width: 100%; min-height: 45px; border: 0; background: transparent; font-size: 16px; }
 .catalog-search { margin: 20px var(--inset) 0; }
 .faq-groups { display: flex; gap: 8px; flex-wrap: wrap; margin: 9px 0 18px; }
-.faq-groups button { min-height: 31px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; }
+.faq-groups button { min-height: 31px; border: 1px solid var(--line); border-radius: var(--button-radius); padding: 4px 10px; }
 .faq-groups [aria-pressed=true] { background: var(--ink); color: #fff; }
 .faq-question { width: 100%; min-height: 69px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); text-align: left; }
 .faq-question strong { color: #25713f; }
@@ -281,3 +283,67 @@ input[type=radio], input[type=checkbox] { accent-color: var(--gold); }
 .participant-field input[aria-invalid=true] { border-color: #a52c38; }
 .facilitator section h2 { margin-bottom: 8px; }
 .facilitator section button { margin-right: 6px; margin-top: 5px; }
+
+.app-view { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+
+.store-picker-layer { position: absolute; z-index: 5; inset: 0; background: #20242a5e; }
+.store-picker {
+  position: absolute; inset: calc(env(safe-area-inset-top) + 24px) 0 0; overflow: hidden;
+  border-radius: 24px 24px 0 0; background-color: #eef0eb;
+}
+.store-map { position: absolute; inset: 0; overflow: hidden; background: url('/assets/yeongtong-map.webp') center / 100% 100% no-repeat; }
+.store-map-location {
+  position: absolute; left: 50%; top: 39%; width: 15px; height: 15px; transform: translate(-50%, -50%);
+  background: #347fe3; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 5px #347fe323;
+}
+.store-pin {
+  position: absolute; display: flex; align-items: center; gap: 4px; transform: translate(-50%, -50%);
+  padding: 3px 7px 3px 4px; border: 1px solid #dbe1d6; border-radius: 999px; background: #fff;
+  box-shadow: 0 2px 6px #252d261f; white-space: nowrap; font-size: 12px; font-weight: 650;
+}
+.store-pin img { width: 15px; height: 15px; border-radius: 50%; }
+.store-picker-controls { position: absolute; z-index: 2; top: 14px; inset-inline: 13px; display: flex; gap: 8px; }
+.store-picker-controls .icon-button {
+  width: 44px; height: 44px; flex: none; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px #28302522;
+}
+.store-picker-controls .search-field {
+  flex: 1; min-width: 0; min-height: 44px; padding-inline: 13px; border: 0; border-radius: 999px;
+  background: #fff; box-shadow: 0 2px 8px #28302522;
+}
+.store-picker-controls .search-field input { min-width: 0; min-height: 44px; }
+.store-picker-location {
+  position: absolute; top: 70px; left: 50%; transform: translateX(-50%); display: flex; align-items: center;
+  gap: 6px; padding: 7px 12px; min-height: 35px; background: #fff; border-radius: var(--button-radius);
+  color: var(--blue); font-weight: 650; box-shadow: 0 2px 7px #28302523;
+}
+.store-map-credit {
+  position: absolute; left: 12px; top: 50%; color: #404651; background: #ffffffee;
+  border-radius: 3px; padding: 1px 4px; font-size: 10px; text-decoration: none;
+}
+.nearby-sheet {
+  position: absolute; z-index: 1; bottom: 0; inset-inline: 0; height: 43%;
+  display: flex; flex-direction: column; min-height: 76px; max-height: calc(100% - 74px);
+  padding: 0 18px env(safe-area-inset-bottom); border-radius: 22px 22px 0 0; background: #fff;
+  box-shadow: 0 -3px 16px #252d2616; transition: height 180ms ease;
+}
+.nearby-sheet[data-position=compact] { height: calc(76px + env(safe-area-inset-bottom)); }
+.nearby-sheet[data-position=expanded] { height: calc(100% - 74px); }
+.nearby-sheet-handle {
+  width: 100%; height: 24px; flex: none; display: grid; place-items: center; touch-action: none; cursor: ns-resize;
+}
+.nearby-sheet-handle span { width: 42px; height: 4px; border-radius: 999px; background: #82878c; }
+.nearby-sheet-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #f0f1f2; border-radius: var(--button-radius); }
+.nearby-sheet-tabs button { min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: var(--button-radius); }
+.nearby-sheet-tabs [aria-pressed=true] { background: #fff; color: var(--blue); font-weight: 650; }
+.nearby-sheet-tabs [aria-disabled=true] { color: var(--muted); }
+.nearby-store-list { overflow: auto; overscroll-behavior-y: contain; min-height: 0; flex: 1; list-style: none; margin: 6px 0 0; padding: 0; }
+.nearby-store-item { display: flex; align-items: flex-start; gap: 8px; padding: 10px 0; border-bottom: 1px solid #f2f3f5; }
+.nearby-store-option { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 0; }
+.nearby-store-option img { flex: none; width: 62px; height: 62px; object-fit: cover; border-radius: var(--radius); background: #f2f3f4; }
+.nearby-store-copy { display: grid; gap: 3px; min-width: 0; color: var(--muted); font-size: 13px; }
+.nearby-store-copy strong { color: var(--blue); font-size: 15px; }
+.nearby-store-copy b { color: var(--ink); white-space: nowrap; font-size: 13px; }
+.nearby-store-item .nearby-favorite { flex: none; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .nearby-sheet { transition: none; }
+}

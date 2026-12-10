@@ -1,7 +1,7 @@
 import webpush from 'web-push'
+import { getStore } from '../src/stores.js'
 
 const pushHosts = new Set(['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.services.mozilla.com'])
-const store = '화성반월점'
 
 function validatedSubscription(subscription) {
   if (typeof subscription?.endpoint !== 'string' || subscription.endpoint.length > 2_048) return null
@@ -19,7 +19,8 @@ function validatedSubscription(subscription) {
   }
 }
 
-function content(kind, pickup) {
+function content(kind, pickup, storeId) {
+  const store = getStore(storeId).name
   if (kind === 'accepted') {
     return { kind, title: '주문이 접수되었어요.', body: `${store}에서 주문을 확인하고 있어요.` }
   }
@@ -38,9 +39,9 @@ export default async function handler(req, res) {
   if (req.headers.origin !== `https://${req.headers.host}`) return res.status(403).end()
   if (!req.headers['content-type']?.startsWith('application/json')) return res.status(415).end()
 
-  const { subscription, kind, pickup } = req.body ?? {}
+  const { subscription, kind, pickup, storeId } = req.body ?? {}
   const receiver = validatedSubscription(subscription)
-  const message = content(kind, pickup)
+  const message = content(kind, pickup, storeId)
   if (!receiver || !message) return res.status(400).end()
 
   try {

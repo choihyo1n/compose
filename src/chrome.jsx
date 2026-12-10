@@ -51,7 +51,7 @@ export function Header({ route, back, go, openControls, details, unread }) {
 const tabs = [
   ['home', '홈', House],
   ['lab', '실험실', FlaskConical],
-  ['menu', '주문', CupSoda],
+  ['stores', '주문', CupSoda],
   ['gifts', '선물하기', Gift],
   ['more', '더보기', Menu],
 ]
@@ -63,7 +63,7 @@ export function BottomNav({ go, route }) {
         <button
           key={target}
           type="button"
-          className={target === 'menu' ? 'order-tab' : undefined}
+          className={target === 'stores' ? 'order-tab' : undefined}
           aria-current={route === target ? 'page' : undefined}
           data-action={label}
           onClick={target === 'lab' || target === 'gifts' ? undefined : () => go(target)}

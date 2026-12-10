@@ -3,7 +3,8 @@ import {
   CalendarDays, ChevronDown, CreditCard, FileText, Gift, Headphones, IdCard,
   Megaphone, MessagesSquare, Newspaper, ReceiptText, Search, Stamp, Store as StoreIcon, Ticket,
 } from 'lucide-react'
-import { dateOf, pushTime, STORE, timeOf } from './session'
+import { dateOf, pushTime, timeOf } from './session'
+import { getStore } from './stores'
 
 const moreGroups = [
   ['혜택', [['스탬프', Stamp], ['쿠폰함', Ticket], ['모바일 상품권', CreditCard], ['제휴 멤버십', IdCard], ['이벤트', CalendarDays]]],
@@ -110,7 +111,7 @@ export function Alerts({ order, go, dismissed }) {
         <button className="alert-order" type="button" data-action="제조 시작 알림 내역" onClick={() => go('detail')}>
           <span className="blue">주문</span>
           <b>고객님의 메뉴를 준비하고 있을게요.</b>
-          <span>{pushTime(order)}에 {STORE}에서 만나요.</span>
+          <span>{pushTime(order)}에 {getStore(order.storeId).name}에서 만나요.</span>
           <time className="muted">{dateOf(order.makingAt)} {timeOf(order.makingAt)}</time>
         </button>
       )}
